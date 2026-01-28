@@ -1,0 +1,38 @@
+# FastAPI and Server
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+
+# Database
+sqlalchemy>=2.0.25
+alembic>=1.13.0
+psycopg2-binary>=2.9.9
+asyncpg>=0.29.0
+
+# Validation and Settings
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
+
+# File Handling
+python-multipart>=0.0.6
+aiofiles>=23.2.1
+
+# Audio Processing
+librosa>=0.10.1
+soundfile>=0.12.1
+torchaudio>=2.1.0
+numpy>=1.26.0
+
+# Redis for caching/queue
+redis>=5.0.0
+aioredis>=2.0.0
+
+# Logging and Monitoring
+structlog>=24.1.0
+python-json-logger>=2.0.7
+
+# HTTP Client
+httpx>=0.26.0
+
+# OpenAI for lyric generation
+openai>=1.10.0
