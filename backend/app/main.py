@@ -8,9 +8,14 @@ import structlog
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.core.database import close_db, init_db
 from app.__init__ import __version__
+
+# Import API routers
+from app.api.v1 import takes, upload
 
 # Configure structured logging
 structlog.configure(
@@ -112,6 +117,20 @@ async def root():
         "docs": "/docs",
         "health": "/health",
     }
+
+
+# Mount upload directory for development
+if settings.environment == "development":
+    app.mount(
+        "/uploads",
+        StaticFiles(directory=settings.upload_dir),
+        name="uploads",
+    )
+
+
+# Include API routers
+app.include_router(takes.router, prefix="/api/v1")
+app.include_router(upload.router, prefix="/api/v1")
 
 
 if __name__ == "__main__":

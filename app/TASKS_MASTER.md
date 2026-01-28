@@ -165,15 +165,15 @@ WS     /ws/takes/{id}
 
 ## PHASE 2: Audio Processing Pipeline (Weeks 4-7)
 
-### 2.1 Audio Ingest Module
-- [ ] Implement audio loading (librosa/soundfile)
-- [ ] Add audio normalization
-- [ ] Implement format conversion
-- [ ] Add silence trimming
-- [ ] Implement audio segmentation
-- [ ] Add audio quality checks
+### 2.1 Audio Ingest Module (COMPLETED)
+- [x] Implement audio loading (librosa/soundfile)
+- [x] Add audio normalization
+- [x] Implement format conversion
+- [x] Add silence trimming
+- [x] Implement audio segmentation
+- [x] Add audio quality checks
 
-**Files**:
+**Files Created**:
 ```
 backend/app/ingest/
 ├── __init__.py
@@ -182,18 +182,51 @@ backend/app/ingest/
 └── segmenter.py
 ```
 
+**Functions Implemented**:
+- `load_audio()`: Load audio with configurable sample rate
+- `extract_metadata()`: Extract duration, sample rate, channels, format
+- `convert_format()`: Convert to target format/sample rate
+- `normalize_audio()`: Peak/RMS normalization with clipping detection
+- `detect_clipping()`: Identify clipped regions
+- `pad_or_trim()`: Adjust to target duration
+- `split_on_silence()`: Split on silent regions
+- `segment_by_duration()`: Fixed-duration segmentation
+- `detect_voiced_regions()`: Energy-based voiced/unvoiced detection
+
 ---
 
-### 2.2 Vocal Separation (Optional)
-- [ ] Evaluate separation models
-- [ ] Implement vocal/instrumental separation
-- [ ] Add quality metrics
-- [ ] Implement fallback
+### 2.2 Vocal Separation (COMPLETED)
+- [x] Evaluate separation models
+- [x] Implement vocal/instrumental separation
+- [x] Add quality metrics
+- [x] Implement fallback
 
-**Models to Evaluate**:
-- Spleeter (Deezer)
-- Demucs (Meta)
-- Open-Unmix
+**Models Implemented**:
+- Spleeter (Deezer) - Primary model
+- Demucs (Meta) - Fallback model
+
+**Files Created**:
+```
+backend/app/separation/
+├── __init__.py
+├── models.py
+├── separator.py
+├── spleeter.py
+├── demucs.py
+└── metrics.py
+```
+
+**Functions Implemented**:
+- `SeparationConfig`: Configuration for separation (model, fallback, stems, etc.)
+- `SeparationResult`: Result object with paths, metrics, and processing time
+- `separate_audio()`: Main interface for single-model separation
+- `separate_audio_with_fallback()`: Automatic fallback from Spleeter to Demucs
+- `separate_with_spleeter()`: Spleeter implementation (2, 4, or 5 stems)
+- `separate_with_demucs()`: Demucs implementation (2, 4, or 5 stems)
+- `calculate_snr()`: Signal-to-Noise Ratio in dB
+- `calculate_energy_ratio()`: Vocal/instrumental energy balance
+- `calculate_sdr()`: Signal-to-Distortion Ratio in dB
+- `calculate_spectral_convergence()`: Spectral difference metric
 
 ---
 

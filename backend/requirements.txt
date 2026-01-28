@@ -23,6 +23,10 @@ soundfile>=0.12.1
 torchaudio>=2.1.0
 numpy>=1.26.0
 
+# Vocal Separation
+spleeter>=2.3.0
+demucs>=4.0.0
+
 # Redis for caching/queue
 redis>=5.0.0
 aioredis>=2.0.0

@@ -2,55 +2,99 @@
 
 ## 📊 Estado Atual do Projeto
 
-**Última Atualização**: 27/01/2026 22:53 (America/Sao_Paulo)
+**Última Atualização**: 28/01/2026 10:46 (America/Sao_Paulo)
 
 ---
 
-## ✅ O QUE JÁ FOI FEITO (Fase 0 - Demo Visual)
+## ✅ O QUE JÁ FOI FEITO
 
-### Frontend Completo
+### Fase 0: Demo Visual (COMPLETED - 100%)
 - [x] Projeto React + TypeScript + Vite configurado
 - [x] Sistema de UI com shadcn/ui (Tailwind CSS)
 - [x] Animações GSAP com ScrollTrigger
-- [x] Landing page responsiva com 5 seções:
-  - HeroSection (apresentação principal)
-  - ProcessingSection (demonstração de processamento)
-  - LyricsRevealSection (reveal de letras)
-  - HowItWorksSection (como funciona)
-  - GetStartedSection (call-to-action)
+- [x] Landing page responsiva com 5 seções
 - [x] Navigation component
-- [x] Arquivos de configuração (tsconfig, vite.config, tailwind, eslint)
+- [x] Todos os arquivos de configuração
 
-### Documentação Completa
-- [x] PLATFORM_ROADMAP.md (roadmap detalhado por fases)
-- [x] TASKS_MASTER.md (lista mestre de tarefas)
-- [x] docs/README.md
-- [x] docs/api-contract.md
-- [x] docs/database-schema.md
-- [x] docs/vmal-algorithms.md
-- [x] docs/llm-prompts.md
-- [x] docs/deployment.md
-- [x] docs/development.md
+### Fase 1: Foundation (COMPLETED - 100%)
+- [x] Criar diretório `backend/`
+- [x] Criar `requirements.txt` com todas as dependências
+- [x] Criar `requirements-dev.txt` para desenvolvimento
+- [x] Criar `Dockerfile` multi-stage para produção
+- [x] Criar estrutura FastAPI (`app/__init__.py`, `app/main.py`, `app/config.py`)
+- [x] Criar `docker-compose.yml` com PostgreSQL, Redis, MinIO e Backend
+- [x] Criar `.env.example` com todas as variáveis de ambiente
+- [x] Criar camada de banco de dados (`app/core/database.py`)
+- [x] Criar modelos SQLAlchemy (`app/core/models.py`):
+  - VocalTake
+  - VocalLine
+  - VocalSyllable
+  - LyricVariant
+- [x] Criar schemas Pydantic (`app/core/schemas.py`)
+- [x] Criar API endpoints (`app/api/v1/takes.py`)
+- [x] Criar endpoint de upload (`app/api/v1/upload.py`)
+- [x] Configurar Alembic para migrações (`backend/alembic/`)
+- [x] Health check endpoint funcional
 
-### Assets
-- [x] Imagens de background (hero_singer.jpg, processing_texture.jpg, etc.)
+### Fase 2: Audio Processing Pipeline - 67%
+- [x] Módulo de ingest (loader, normalizer, segmenter)
+- [x] Separação vocal (Spleeter + Demucs com fallback)
+- [ ] Speech-to-units (paper 2601.10547 - Fairseq)
+
+**Fase 2.1: Audio Ingest Module (COMPLETA - 100%)**
+- [x] Criar `backend/app/ingest/` estrutura
+- [x] Implementar `loader.py` com funções:
+  - `load_audio()`: Carregar áudio com sr configurável
+  - `extract_metadata()`: Extrair duração, sample rate, canais, formato
+  - `convert_format()`: Converter para formato/sample rate alvo
+- [x] Implementar `normalizer.py` com funções:
+  - `normalize_audio()`: Normalização peak/RMS com detecção de clipping
+  - `detect_clipping()`: Identificar regiões com clipping
+  - `pad_or_trim()`: Ajustar para duração alvo
+- [x] Implementar `segmenter.py` com funções:
+  - `split_on_silence()`: Dividir em regiões de silêncio
+  - `segment_by_duration()`: Segmentação de duração fixa
+  - `detect_voiced_regions()`: Detecção voiced/unvoiced baseada em energia
+
+**Fase 2.2: Vocal Separation Module (COMPLETA - 100%)**
+- [x] Criar `backend/app/separation/` estrutura
+- [x] Implementar `models.py` com:
+  - `SeparationModel`: Enum com SPLEETER e DEMUCS
+  - `SeparationConfig`: Configuração completa (modelo, fallback, stems, etc.)
+  - `SeparationResult`: Objeto de resultado com caminhos, métricas e tempo
+- [x] Implementar `separator.py` com:
+  - `separate_audio()`: Interface principal para separação
+  - `separate_audio_with_fallback()`: Fallback automático Spleeter → Demucs
+- [x] Implementar `spleeter.py`:
+  - Wrapper para Spleeter (modelo primário)
+  - Suporte para 2, 4 ou 5 stems
+  - Verificação de arquivos gerados
+- [x] Implementar `demucs.py`:
+  - Wrapper para Demucs (modelo fallback)
+  - Execução via subprocess com timeout
+  - Suporte para 2, 4 ou 5 stems
+- [x] Implementar `metrics.py` com:
+  - `calculate_snr()`: Signal-to-Noise Ratio em dB
+  - `calculate_energy_ratio()`: Equilíbrio energético vocal/instrumental
+  - `calculate_sdr()`: Signal-to-Distortion Ratio em dB
+  - `calculate_spectral_convergence()`: Diferença espectral
+- [x] Adicionar dependências ao `requirements.txt`:
+  - `spleeter>=2.3.0`
+  - `demucs>=4.0.0`
+
+### Documentação
+- [x] PLATFORM_ROADMAP.md
+- [x] TASKS_MASTER.md
+- [x] docs/*.md (api-contract, database-schema, vmal-algorithms, llm-prompts, deployment, development)
 
 ---
 
 ## ❌ O QUE NÃO FOI FEITO AINDA
 
-### Backend (Fase 1 - Não Iniciado)
-- [ ] Diretório `backend/` não existe
-- [ ] Nenhuma API configurada
-- [ ] Nenhum banco de dados
-- [ ] Sem Docker Compose
-- [ ] Sem models SQLAlchemy
-- [ ] Sem endpoints
-
-### Pipeline de Áudio (Fase 2 - Não Iniciado)
-- [ ] Módulo de ingest
-- [ ] Separação vocal
-- [ ] Speech-to-units (paper 2601.10547)
+### Pipeline de Áudio (Fase 2 - 33% restante)
+- [x] Módulo de ingest (loader, normalizer, segmenter) ✅
+- [x] Separação vocal (Spleeter + Demucs) ✅
+- [ ] Speech-to-units (paper 2601.10547 - Fairseq)
 
 ### VMAL Engine (Fase 3 - Não Iniciado)
 - [ ] Unit grouping
@@ -77,8 +121,8 @@
 | Fase | Status | Progresso |
 |------|--------|-----------|
 | **Fase 0 - Demo Visual** | ✅ Completo | 100% |
-| **Fase 1 - Foundation** | ❌ Não iniciada | 0% |
-| **Fase 2 - Audio Pipeline** | ❌ Não iniciada | 0% |
+| **Fase 1 - Foundation** | ✅ Completo | 100% |
+| **Fase 2 - Audio Pipeline** | 🔄 Em Andamento | 67% |
 | **Fase 3 - VMAL Engine** | ❌ Não iniciada | 0% |
 | **Fase 4 - Lyric Generation** | ❌ Não iniciada | 0% |
 | **Fase 5 - Integration** | ❌ Não iniciada | 0% |
@@ -88,35 +132,19 @@
 
 ## 🎯 PRÓXIMA TAREFA (Tarefa Immediately)
 
-### Iniciar Fase 1: Foundation - Backend Setup
+### Continuar Fase 2.3: Speech-to-Units
 
-**Objetivo**: Configurar a estrutura básica do backend FastAPI
+**Objetivo**: Implementar extração de unidades de fala (speech-to-units) usando paper 2601.10547
 
 **Passos**:
-1. Criar diretório `backend/`
-2. Configurar virtual environment Python 3.11+
-3. Criar `requirements.txt` e `requirements-dev.txt`
-4. Configurar FastAPI em `app/main.py`
-5. Criar `docker-compose.yml` com PostgreSQL e Redis
-6. Criar `.env.example`
-7. Implementar health check endpoint
-8. Configurar logging estruturado
+1. Pesquisar paper 2601.10547 (Speech-to-Units)
+2. Avaliar implementação Fairseq
+3. Configurar modelo de extração de unidades (HuBERT)
+4. Implementar extração com timing preservado
+5. Adicionar confidence scores
+6. Armazenar sequência de unidades
 
-**Entregáveis**:
-- Backend rodando em `localhost:8000`
-- Documentação OpenAPI em `/docs`
-- Banco PostgreSQL acessível
-- Health check funcional
-
-**Dependências principais**:
-```
-fastapi>=0.109.0
-uvicorn[standard]>=0.27.0
-sqlalchemy>=2.0.25
-alembic>=1.13.0
-pydantic>=2.5.0
-python-dotenv>=1.0.0
-```
+**Dependências**: fairseq, torch, transformers, huggingface_hub
 
 ---
 
@@ -129,7 +157,8 @@ python-dotenv>=1.0.0
 - Frontend: React + TypeScript + Vite
 - Styling: Tailwind CSS + shadcn/ui
 - Animations: GSAP
-- Audio: librosa (análise), torchaudio (I/O)
+- Audio: librosa (análise), soundfile (I/O), torchaudio
+- Vocal Separation: Spleeter (primário) + Demucs (fallback)
 - VMAL: Heurística baseada em energia+duração
 
 ### Resources Salvos
@@ -138,18 +167,19 @@ python-dotenv>=1.0.0
 - Prompts LLM documentados em `docs/llm-prompts.md`
 
 ### Próximos Passos Imediatos
-1. Criar estrutura do backend
-2. Configurar Docker Compose
-3. Implementar upload de arquivos
-4. Testar speech-to-units
+1. Continuar Fase 2.3: Speech-to-Units
+2. Implementar pipeline completo de processamento de áudio
+3. Integrar módulos de ingest + separação + speech-to-units
+4. Iniciar Fase 3: VMAL Engine
 
 ---
 
 ## 📈 Progresso Total do Projeto
 
 ```
-██████████░░░░░░░░░░░░░░░░░░░░░░  20% (Fase 0)
-░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0% (Fase 1+)
+██████████████████████████████░░░░░  53% (Fase 0-1 + 2.1-2.2)
+░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0% (Fase 2.3-6)
 ```
 
-**Status**: Demo visual completa, aguardando início do backend.
+**Status**: Fase 2.2 (Vocal Separation) completa! Módulo de separação com Spleeter + Demucs implementado.
+**Próximo**: Continuar Fase 2.3 - Speech-to-Units
