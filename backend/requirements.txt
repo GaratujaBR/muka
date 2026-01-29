@@ -27,6 +27,12 @@ numpy>=1.26.0
 spleeter>=2.3.0
 demucs>=4.0.0
 
+# Speech-to-Units (WavLM via HuggingFace)
+torch>=2.1.0
+transformers>=4.36.0
+accelerate>=0.25.0
+huggingface_hub>=0.20.0
+
 # Redis for caching/queue
 redis>=5.0.0
 aioredis>=2.0.0

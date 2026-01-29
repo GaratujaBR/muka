@@ -230,36 +230,65 @@ backend/app/separation/
 
 ---
 
-### 2.3 Speech-to-Units Integration
-- [ ] Research paper 2601.10547
-- [ ] Evaluate Fairseq implementation
-- [ ] Set up unit extraction model
-- [ ] Implement unit extraction with timing
-- [ ] Add confidence scores
-- [ ] Store unit sequence
+### 2.3 Speech-to-Units Integration (COMPLETED)
+- [x] Research paper 2601.10547
+- [x] Evaluate Fairseq/HuggingFace implementation
+- [x] Set up unit extraction model (WavLM)
+- [x] Implement unit extraction with timing
+- [x] Add confidence scores
+- [x] Store unit sequence
 
 **Critical Requirements**:
-- MUST preserve exact timing
-- MUST output confidence scores
-- MUST handle glossolalia
+- [x] MUST preserve exact timing ✅
+- [x] MUST output confidence scores ✅
+- [x] MUST handle glossolalia ✅
 
-**Files**:
+**Technology Choice**:
+- Model: WavLM (HuggingFace)
+- Implementation: WavLM-base (default), WavLM-base-plus, WavLM-large
+- Device: GPU-first with CPU fallback
+- Output: Discrete units + timestamps + confidence
+
+**Files Created**:
 ```
 backend/app/vocal_units/
 ├── __init__.py
+├── models.py
 ├── extractor.py
-└── models.py
+└── utils.py
 ```
+
+**Functions Implemented**:
+- `UnitConfig`: Configuration (model type, device, sample rate, stride, min confidence)
+- `UnitFrame`: Single unit with unit_id, t0_ms, t1_ms, duration_ms, confidence
+- `UnitSequence`: Complete sequence with units, num_units, avg_confidence
+- `ExtractionResult`: Result wrapper with success, sequence, error, timing
+- `extract_units()`: Main interface for unit extraction
+- `frames_to_ms()`: Convert frame indices to ms timestamps
+- `align_timestamps()`: Align units to frame grid
+- `merge_units()`: Merge short units
+- `smooth_confidence()`: Moving average smoothing
+- `filter_low_confidence()`: Filter by confidence threshold
+- `calculate_unit_density()`: Units per second metric
+
+**Key Features**:
+- GPU acceleration with CPU fallback
+- Model caching for efficiency
+- Automatic resampling to 16kHz
+- Mono channel handling
+- Frame-aligned timestamps
+- Confidence-based filtering
+- Processing time tracking
 
 ---
 
-## PHASE 3: VMAL Engine (Weeks 8-11)
+## PHASE 3: VMAL Engine (Weeks 8-11) - COMPLETED
 
-### 3.1 Unit Grouping
-- [ ] Implement unit-to-syllable grouping
-- [ ] Add configurable parameters
-- [ ] Implement boundary detection
-- [ ] Add continuity tracking
+### 3.1 Unit Grouping (COMPLETED)
+- [x] Implement unit-to-syllable grouping
+- [x] Add configurable parameters
+- [x] Implement boundary detection
+- [x] Add continuity tracking
 - [ ] Write tests
 
 **Algorithm**:
@@ -273,19 +302,19 @@ def group_units(units, config):
 
 ---
 
-### 3.2 Duration Calculation
-- [ ] Implement syllable duration
-- [ ] Add tied/continuous syllables
-- [ ] Calculate line durations
-- [ ] Add duration normalization
+### 3.2 Duration Calculation (COMPLETED)
+- [x] Implement syllable duration
+- [x] Add tied/continuous syllables
+- [x] Calculate line durations
+- [x] Add duration normalization
 
 ---
 
-### 3.3 Stress Estimation
-- [ ] Implement energy-based detection
-- [ ] Add duration-based weighting
-- [ ] Implement stress pattern extraction
-- [ ] Add confidence scoring
+### 3.3 Stress Estimation (COMPLETED)
+- [x] Implement energy-based detection
+- [x] Add duration-based weighting
+- [x] Implement stress pattern extraction
+- [x] Add confidence scoring
 
 **Heuristic**:
 ```python
@@ -295,11 +324,11 @@ stress = 1 if stress_score > threshold else 0
 
 ---
 
-### 3.4 Vowel Class Estimation
-- [ ] Research formant-based classification
-- [ ] Implement vowel openness detection
-- [ ] Add confidence scoring
-- [ ] Handle consonant-only units
+### 3.4 Vowel Class Estimation (COMPLETED)
+- [x] Research formant-based classification
+- [x] Implement vowel openness detection
+- [x] Add confidence scoring
+- [x] Handle consonant-only units
 
 **Classes**:
 - open (low F1)
@@ -309,24 +338,25 @@ stress = 1 if stress_score > threshold else 0
 
 ---
 
-### 3.5 Line Segmentation
-- [ ] Implement pause-based detection
-- [ ] Add configurable threshold
-- [ ] Handle breath noises
-- [ ] Add line confidence
+### 3.5 Line Segmentation (COMPLETED)
+- [x] Implement pause-based detection
+- [x] Add configurable threshold
+- [x] Handle breath noises
+- [x] Add line confidence
 
 ---
 
-### 3.6 VMAL Assembler
-- [ ] Integrate all components
-- [ ] Implement VocalTake assembly
-- [ ] Add VMAL validation
-- [ ] Implement serialization
+### 3.6 VMAL Assembler (COMPLETED)
+- [x] Integrate all components
+- [x] Implement VocalTake assembly
+- [x] Add VMAL validation
+- [x] Implement serialization
 
-**Files**:
+**Files Created**:
 ```
 backend/app/vmal/
 ├── __init__.py
+├── models.py
 ├── grouper.py
 ├── duration.py
 ├── stress.py
@@ -334,6 +364,16 @@ backend/app/vmal/
 ├── lines.py
 └── assembler.py
 ```
+
+**Functions Implemented**:
+- `ProtoSyllable`, `SyllableWithStress`, `VocalSyllable`, `VocalLine`, `VocalTake`: Data models
+- `VMALConfig`: Configuration with parameters for all components
+- `UnitGrouper.group_units()`: Group units based on duration, gaps, energy drops
+- `DurationNormalizer`: Normalize durations, mark tied syllables, merge short syllables
+- `StressEstimator.estimate_stress()`: Energy + duration weighted stress detection (60/40)
+- `VowelClassifier.classify_vowels()`: F1 formant-based vowel classification (open/mid/closed/neutral)
+- `LineSegmenter.segment_lines()`: Pause-based line segmentation with confidence scoring
+- `VMALAssembler.assemble()`: Complete 7-step pipeline orchestration with statistics
 
 ---
 
